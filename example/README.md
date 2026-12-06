@@ -9,8 +9,8 @@ python -m venv .venv
 # or `uv venv`
 
 # Activate virtual environment
-# Linux:
-.venv/bin/activate
+# Linux/macOS:
+source .venv/bin/activate
 
 # Windows:
 .venv\Scripts\activate
@@ -40,6 +40,28 @@ uv pip install . # If you encounter error, refer to the section below.
 ```
 python kuwa_api_sample.py --api-key "<Your local Kuwa API key>"
 ```
+
+#### Command-line options
+| Option       | Environment variable | Default              | Description                                          |
+|--------------|----------------------|----------------------|------------------------------------------------------|
+| `--base-url` | `KUWA_API_BASE_URL`  | `http://127.0.0.1/`  | Base URL of your Kuwa instance.                      |
+| `--api-key`  | `KUWA_API_KEY`       | (none)               | Your Kuwa API key, used to authenticate the request. |
+| `--log`      | (none)               | `INFO`               | Logging level (`DEBUG`, `INFO`, `WARNING`, ...).     |
+
+The options can also be read from environment variables, which avoids typing the API key on the command line:
+```
+# Bash/Zsh
+export KUWA_API_KEY="<Your local Kuwa API key>"
+export KUWA_API_BASE_URL="http://127.0.0.1/"
+python kuwa_api_sample.py
+
+# Powershell
+$env:KUWA_API_KEY="<Your local Kuwa API key>"
+python kuwa_api_sample.py
+```
+
+The script first lists the bots available on your Kuwa instance, then asks for the name of the bot to call
+(leave it blank to use the default bot) and for a prompt. The answer of the bot is streamed to the terminal.
 
 ### Example Output
 ```
