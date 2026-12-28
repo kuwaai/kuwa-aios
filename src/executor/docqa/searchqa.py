@@ -23,8 +23,15 @@ from docqa import DocQaExecutor, NoUrlException
 logger = logging.getLogger(__name__)
 
 
-async def google_search(query, api_key, cse_id):
-    endpoint = "https://customsearch.googleapis.com/customsearch/v1"
+DEFAULT_GOOGLE_CSE_ENDPOINT = "https://customsearch.googleapis.com/customsearch/v1"
+
+
+async def google_search(query, api_key, cse_id, endpoint=None):
+    endpoint = (
+        endpoint
+        or os.environ.get("GOOGLE_CSE_ENDPOINT")
+        or DEFAULT_GOOGLE_CSE_ENDPOINT
+    )
     params = {"key": api_key, "cx": cse_id, "q": query}
     urls = []
 
@@ -117,6 +124,11 @@ class SearchQaExecutor(LLMExecutor):
             help="The ID of Google Custom Search Engine.",
         )
         search_group.add_argument(
+            "--google_cse_endpoint",
+            default=None,
+            help="Optional Custom Search JSON API compatible endpoint URL (falls back to GOOGLE_CSE_ENDPOINT env var).",
+        )
+        search_group.add_argument(
             "--advanced_search_params",
             default="-site:youtube.com -site:facebook.com -site:instagram.com -site:twitter.com -site:threads.net -site:play.google.com -site:apps.apple.com -site:www.messenger.com",
             help="Advanced search parameters",
@@ -153,6 +165,7 @@ class SearchQaExecutor(LLMExecutor):
 
         self.google_api_key = self.args.google_api_key
         self.searching_engine_id = self.args.google_cse_id
+        self.google_cse_endpoint = getattr(self.args, "google_cse_endpoint", None)
         self.user_agent = self.args.user_agent
 
         asyncio.run(self._app_setup())
@@ -227,6 +240,7 @@ class SearchQaExecutor(LLMExecutor):
                         query=query,
                         api_key=self.google_api_key,
                         cse_id=self.searching_engine_id,
+                        endpoint=self.google_cse_endpoint,
                     )
                 else:
                     raise ValueError("Empty Google API key or CSE ID.")
